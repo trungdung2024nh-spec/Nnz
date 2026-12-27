@@ -1,0 +1,1059 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hành trình lịch sử Việt Nam</title>
+
+<style>
+:root {
+  --red:#681d19;
+  --dark-red:#3b100e;
+  --gold:#c69b50;
+  --paper:#f3e6c8;
+  --text:#38271c;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  background:var(--paper);
+  color:var(--text);
+  font-family:Georgia,serif;
+}
+
+/* MENU */
+.menu-button {
+  position:fixed;
+  z-index:100;
+  top:14px;
+  left:14px;
+  width:45px;
+  height:45px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  color:var(--gold);
+  background:var(--dark-red);
+  font-size:25px;
+  cursor:pointer;
+}
+
+.menu-panel {
+  display:none;
+  position:fixed;
+  z-index:99;
+  top:68px;
+  left:14px;
+  width:min(310px,calc(100% - 28px));
+  padding:12px;
+  background:var(--dark-red);
+  border:2px solid var(--gold);
+  border-radius:12px;
+}
+
+.menu-panel.show {
+  display:block;
+}
+
+.menu-panel a {
+  display:block;
+  padding:13px 8px;
+  color:var(--paper);
+  text-decoration:none;
+  border-bottom:1px solid #c69b5055;
+  line-height:1.5;
+}
+
+/* HEADER */
+header {
+  min-height:330px;
+  padding:90px 20px 45px;
+  text-align:center;
+  color:var(--paper);
+  background:
+    linear-gradient(#280b0ddd,#280b0ddd),
+    url("ban-do-hanh-trinh.png") center/cover;
+  border-bottom:4px solid var(--gold);
+}
+
+header small {
+  color:var(--gold);
+  letter-spacing:4px;
+}
+
+header h1 {
+  max-width:950px;
+  margin:20px auto;
+  font-size:clamp(25px,4vw,42px);
+  line-height:1.4;
+}
+
+header p {
+  line-height:1.8;
+}
+
+/* NAVIGATION */
+nav {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:20px;
+  padding:16px;
+  background:var(--dark-red);
+  transition:transform .3s;
+}
+
+nav a {
+  color:var(--paper);
+  text-decoration:none;
+  font-size:14px;
+}
+
+/* INTRO */
+.intro {
+  padding:55px 20px;
+  text-align:center;
+}
+
+.intro h2 {
+  color:var(--red);
+  font-size:clamp(24px,3vw,35px);
+  margin-bottom:18px;
+}
+
+.intro p {
+  max-width:850px;
+  margin:auto;
+  line-height:1.9;
+}
+
+/* MAP PREVIEW */
+.map-section {
+  padding:35px 15px;
+  background:#e9d8b5;
+  text-align:center;
+  border-top:2px solid var(--gold);
+  border-bottom:2px solid var(--gold);
+}
+
+.map-section h2 {
+  color:var(--red);
+  margin-bottom:20px;
+}
+
+.map-preview {
+  position:relative;
+  width:min(420px,100%);
+  margin:auto;
+  overflow:hidden;
+  border:4px solid var(--gold);
+  border-radius:12px;
+  cursor:pointer;
+  box-shadow:0 8px 25px #0003;
+}
+
+.map-preview img {
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.open-label {
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 16px;
+  white-space:nowrap;
+  color:var(--gold);
+  background:var(--dark-red);
+  border:1px solid var(--gold);
+  border-radius:30px;
+  font-size:13px;
+}
+
+/* FULLSCREEN VIEWER */
+.viewer {
+  display:none;
+}
+
+.viewer.active {
+  display:block;
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  overflow:hidden;
+  background:#e9d8b5;
+  animation:viewerOpen .35s ease;
+}
+
+@keyframes viewerOpen {
+  from {
+    opacity:0;
+    transform:scale(.97);
+  }
+  to {
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+/* MAP */
+.map-view {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:#e9d8b5;
+  touch-action:none;
+  cursor:grab;
+}
+
+.map-stage {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform-origin:center center;
+  will-change:transform;
+  transition:transform .65s cubic-bezier(.2,.8,.2,1);
+}
+
+.map-stage img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+
+/* HOTSPOTS */
+.hotspot {
+  position:absolute;
+  z-index:5;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.hotspot.place {
+  width:12%;
+  height:7%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+}
+
+.hotspot.place.active {
+  outline:3px solid #fff0a5;
+  box-shadow:0 0 0 7px #c69b5070;
+  background:#ffffff20;
+}
+
+/* VÙNG BẤM CÁC NÚT TRÊN ẢNH */
+.hotspot.close {
+  left:11%;
+  top:3%;
+  width:20%;
+  height:6%;
+}
+
+.hotspot.reset {
+  left:89%;
+  top:3%;
+  width:20%;
+  height:6%;
+}
+
+.hotspot.zoom-in {
+  left:93%;
+  top:76%;
+  width:12%;
+  height:5%;
+}
+
+.hotspot.zoom-out {
+  left:93%;
+  top:83%;
+  width:12%;
+  height:5%;
+}
+
+.hotspot.center-map {
+  left:93%;
+  top:90%;
+  width:12%;
+  height:5%;
+}
+
+/* CONTENT PANEL - KHUNG ND ĐÃ TĂNG KÍCH THƯỚC */
+.content-box {
+  display:none;
+  position:absolute;
+  z-index:30;
+  left:50%;
+  bottom:12px;
+  transform:translateX(-50%);
+  flex-direction:column;
+
+  width:min(900px,calc(100% - 24px));
+  height:min(520px,58vh);
+  min-height:300px;
+
+  padding:16px;
+  overflow:hidden;
+  background:#fff8e9f5;
+  border:2px solid var(--gold);
+  border-radius:14px;
+  box-shadow:0 8px 30px #0005;
+  backdrop-filter:blur(8px);
+}
+
+.content-box.show {
+  display:flex;
+  animation:contentOpen .35s ease;
+}
+
+@keyframes contentOpen {
+  from {
+    opacity:0;
+    transform:translate(-50%,20px);
+  }
+  to {
+    opacity:1;
+    transform:translate(-50%,0);
+  }
+}
+
+/* TIÊU ĐỀ */
+.content-heading {
+  flex-shrink:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding-bottom:9px;
+  border-bottom:1px solid var(--gold);
+}
+
+.content-heading h2 {
+  color:var(--red);
+  font-size:clamp(16px,2.5vw,23px);
+  line-height:1.5;
+}
+
+.content-heading span {
+  flex-shrink:0;
+  padding:6px 9px;
+  color:var(--gold);
+  background:var(--dark-red);
+  border-radius:20px;
+  font-size:11px;
+}
+
+/* ẢNH TƯ LIỆU */
+.content-image {
+  flex-shrink:0;
+  width:100%;
+  height:125px;
+  object-fit:cover;
+  margin:12px 0;
+  border:2px solid var(--gold);
+  border-radius:7px;
+}
+
+/* VÙNG CHỮ CÓ THỂ CUỘN */
+.content-scroll {
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:15px;
+  background:#f7ecd4;
+  border:1px solid #d6b77b;
+  border-radius:8px;
+  font-size:16px;
+  line-height:1.9;
+  text-align:justify;
+}
+
+.content-scroll p {
+  margin-bottom:12px;
+}
+
+.content-scroll::-webkit-scrollbar {
+  width:5px;
+}
+
+.content-scroll::-webkit-scrollbar-thumb {
+  background:var(--gold);
+  border-radius:10px;
+}
+
+/* BUTTONS */
+.content-buttons {
+  flex-shrink:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding-top:12px;
+}
+
+.content-buttons button {
+  padding:10px 17px;
+  color:var(--paper);
+  background:var(--dark-red);
+  border:1px solid var(--gold);
+  border-radius:25px;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.content-buttons button:disabled {
+  opacity:.35;
+}
+
+.content-buttons small {
+  color:var(--red);
+  font-weight:bold;
+}
+
+/* REFERENCES */
+.references {
+  max-width:900px;
+  margin:50px auto;
+  padding:20px;
+  line-height:1.9;
+}
+
+.references h2 {
+  text-align:center;
+  color:var(--red);
+  margin-bottom:20px;
+}
+
+.references li {
+  margin-bottom:10px;
+}
+
+footer {
+  padding:30px 15px;
+  text-align:center;
+  color:var(--paper);
+  background:var(--dark-red);
+  border-top:3px solid var(--gold);
+  line-height:1.8;
+}
+
+/* MOBILE */
+@media(max-width:600px) {
+  header {
+    min-height:290px;
+  }
+
+  .content-box {
+    width:calc(100% - 16px);
+    height:55vh;
+    min-height:300px;
+    bottom:8px;
+    padding:11px;
+  }
+
+  .content-heading h2 {
+    font-size:15px;
+  }
+
+  .content-image {
+    height:90px;
+    margin:8px 0;
+  }
+
+  .content-scroll {
+    font-size:14px;
+    line-height:1.8;
+    padding:11px;
+  }
+
+  .content-buttons button {
+    padding:9px 12px;
+    font-size:12px;
+  }
+}
+
+/* MÀN HÌNH LỚN */
+@media(min-width:900px) {
+  .content-box {
+    width:min(900px,calc(100% - 40px));
+    height:420px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button class="menu-button" onclick="toggleMenu()">⋮</button>
+
+<div class="menu-panel" id="menuPanel">
+  <a href="index.html">ND 1 – Thời niên thiếu và sự hình thành chí hướng (1890–1911)</a>
+  <a href="nd2.html">ND 2 – Hành trình tìm đường cứu nước</a>
+  <a href="nd3.html">ND 3 – Hoạt động cách mạng</a>
+  <a href="nd4.html">ND 4 – Di sản và ý nghĩa lịch sử</a>
+</div>
+
+<header id="gioithieu">
+  <small>HÀNH TRÌNH LỊCH SỬ VIỆT NAM</small>
+  <h1>Hành trình tìm hiểu lịch sử cách mạng Việt Nam qua dấu ấn Chủ tịch Hồ Chí Minh</h1>
+  <p>Khám phá những dấu mốc quan trọng trong cuộc đời và hành trình lịch sử.</p>
+</header>
+
+<nav id="topNav">
+  <a href="#gioithieu">Giới thiệu</a>
+  <a href="#hanhtrinh">Hành trình</a>
+  <a href="#sukien">Sự kiện</a>
+  <a href="#tulieu">Tư liệu</a>
+</nav>
+
+<section class="intro" id="hanhtrinh">
+  <h2>Thời niên thiếu và sự hình thành chí hướng</h2>
+  <p>
+    Giai đoạn 1890–1911 là quãng thời gian quan trọng trong quá trình
+    hình thành nhân cách, tư tưởng và chí hướng yêu nước của Nguyễn Tất Thành.
+    Hãy chọn từng dấu mốc trên bản đồ để khám phá hành trình.
+  </p>
+</section>
+
+<section class="map-section" id="sukien">
+  <h2>BẢN ĐỒ HÀNH TRÌNH LỊCH SỬ</h2>
+
+  <div class="map-preview" onclick="openViewer()">
+    <img src="ban-do-hanh-trinh.png" alt="Bản đồ hành trình lịch sử">
+    <div class="open-label">⌕ Mở bản đồ hành trình</div>
+  </div>
+</section>
+
+<!-- BẢN ĐỒ TOÀN MÀN HÌNH -->
+<div class="viewer" id="viewer">
+
+  <div class="map-view" id="mapView">
+
+    <div class="map-stage" id="mapStage">
+
+      <img
+        id="mapImage"
+        src="ban-do-hanh-trinh.png"
+        alt="Bản đồ hành trình lịch sử Việt Nam"
+        draggable="false"
+      >
+
+      <!-- NGHỆ AN -->
+      <button
+        class="hotspot place"
+        data-index="0"
+        style="left:32%;top:25%;"
+        aria-label="Nghệ An"
+        onclick="selectStage(0,event)">
+      </button>
+
+      <!-- HUẾ -->
+      <button
+        class="hotspot place"
+        data-index="1"
+        style="left:51%;top:42%;"
+        aria-label="Huế"
+        onclick="selectStage(1,event)">
+      </button>
+
+      <!-- SÀI GÒN -->
+      <button
+        class="hotspot place"
+        data-index="2"
+        style="left:56%;top:75%;"
+        aria-label="Sài Gòn"
+        onclick="selectStage(2,event)">
+      </button>
+
+      <!-- NÚT ĐÓNG -->
+      <button class="hotspot close"
+        aria-label="Đóng bản đồ"
+        onclick="closeViewer()">
+      </button>
+
+      <!-- NÚT ĐẶT LẠI -->
+      <button class="hotspot reset"
+        aria-label="Đặt lại bản đồ"
+        onclick="resetMap()">
+      </button>
+
+      <!-- PHÓNG TO -->
+      <button class="hotspot zoom-in"
+        aria-label="Phóng to"
+        onclick="zoomMap(1.25)">
+      </button>
+
+      <!-- THU NHỎ -->
+      <button class="hotspot zoom-out"
+        aria-label="Thu nhỏ"
+        onclick="zoomMap(.8)">
+      </button>
+
+      <!-- ĐƯA BẢN ĐỒ VỀ GIỮA -->
+      <button class="hotspot center-map"
+        aria-label="Đưa bản đồ về giữa"
+        onclick="centerMap()">
+      </button>
+
+    </div>
+  </div>
+
+  <!-- KHUNG NỘI DUNG -->
+  <div class="content-box" id="contentBox">
+
+    <div class="content-heading">
+      <h2 id="stageTitle"></h2>
+      <span id="stageNumber">01 / 03</span>
+    </div>
+
+    <img
+      class="content-image"
+      id="stageImage"
+      src=""
+      alt="Ảnh tư liệu lịch sử"
+    >
+
+    <div class="content-scroll" id="stageText"></div>
+
+    <div class="content-buttons">
+      <button id="previousButton" onclick="changeStage(-1)">
+        ← Trước
+      </button>
+
+      <small id="stageCount">01 / 03</small>
+
+      <button id="nextButton" onclick="changeStage(1)">
+        Tiếp theo →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<section class="references" id="tulieu">
+  <h2>Nguồn tư liệu tham khảo</h2>
+  <ol>
+    <li>Sách giáo khoa Lịch sử lớp 12, Chương trình giáo dục phổ thông 2018.</li>
+    <li>Viện Hồ Chí Minh và các lãnh tụ của Đảng, Hồ Chí Minh – Biên niên tiểu sử, Tập 1.</li>
+    <li>Bảo tàng Hồ Chí Minh – tư liệu về Bến Nhà Rồng.</li>
+    <li>Cục Văn thư và Lưu trữ nhà nước – tư liệu về Trường Quốc Học Huế.</li>
+    <li>Cục Di sản văn hóa – tư liệu về Khu di tích Kim Liên.</li>
+    <li>Tư liệu về Trường Dục Thanh, Phan Thiết.</li>
+  </ol>
+</section>
+
+<footer>
+  HÀNH TRÌNH LỊCH SỬ VIỆT NAM<br>
+  Tìm hiểu, ghi nhớ và trân trọng những dấu ấn lịch sử.
+</footer>
+
+<script>
+
+/* MENU */
+function toggleMenu() {
+  document.getElementById("menuPanel").classList.toggle("show");
+}
+
+/* DỮ LIỆU LỊCH SỬ */
+const stages = [
+
+{
+  title:"I. Quê hương, gia đình và tuổi thơ (1890–1901)",
+  image:"anh1.jpg",
+  content:`
+    <p>Nghệ An là vùng đất giàu truyền thống yêu nước, có lịch sử đấu tranh kiên cường. Truyền thống quê hương cùng nếp sống giản dị của gia đình đã góp phần hình thành những suy nghĩ và tình cảm đầu tiên của Người.</p>
+
+    <p>Nguyễn Sinh Cung sinh ngày 19/5/1890 tại làng Hoàng Trù (quê ngoại), nay thuộc xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An.</p>
+
+    <p>Thân phụ là Phó bảng Nguyễn Sinh Sắc, một nhà nho yêu nước, có tư tưởng tiến bộ, sống thanh liêm và luôn quan tâm đến nhân dân. Thân mẫu là bà Hoàng Thị Loan, một người phụ nữ cần cù, chịu thương chịu khó và giàu lòng nhân hậu.</p>
+
+    <p>Năm 1895, gia đình chuyển vào Huế lần thứ nhất. Những năm tháng sống trong môi trường gia đình và quê hương đã góp phần nuôi dưỡng tình cảm, nhân cách của Nguyễn Sinh Cung.</p>
+
+    <p>Đầu năm 1901, mẹ mất khi Người còn nhỏ. Sau đó, Người trở về Nghệ An và lấy tên Nguyễn Tất Thành. Đây là một dấu mốc quan trọng trong những năm tháng đầu đời.</p>
+  `
+},
+
+{
+  title:"II. Học tập và chứng kiến cảnh nước mất nhà tan (1901–1909)",
+  image:"anh2.jpg",
+  content:`
+    <p>Trong thời gian học tập tại Nghệ An và Huế, nhận thức của Nguyễn Tất Thành dần phát triển từ tình thương đối với những người dân chịu cảnh áp bức thành ý thức về con đường đấu tranh giành độc lập cho dân tộc.</p>
+
+    <p>Tại quê nhà, Người học chữ Hán với các thầy giáo yêu nước. Sau đó, Người theo học tại Trường Tiểu học Pháp – Việt Đông Ba và Trường Quốc Học Huế vào năm 1908.</p>
+
+    <p>Trong quá trình học tập, Người có cơ hội tiếp xúc với những tư tưởng tiến bộ của phương Tây, trong đó có các khẩu hiệu “Tự do – Bình đẳng – Bác ái”.</p>
+
+    <p>Đồng thời, Người trực tiếp chứng kiến sự áp bức của thực dân và chế độ phong kiến, cuộc sống khó khăn của người lao động cũng như cảnh nước mất nhà tan.</p>
+
+    <p>Tháng 4/1908, Nguyễn Tất Thành tham gia phong trào chống thuế của nhân dân ở Thừa Thiên – Huế. Người giúp đỡ nhân dân trong việc phiên dịch, truyền đạt khi họ đấu tranh và trình bày nguyện vọng với Khâm sứ Trung Kỳ.</p>
+
+    <p>Những trải nghiệm ấy góp phần giúp Người hiểu rõ hơn tình cảnh của nhân dân và thôi thúc suy nghĩ về con đường cứu nước.</p>
+  `
+},
+
+{
+  title:"III. Hành trình vào Nam và hình thành chí hướng yêu nước (1909–1911)",
+  image:"anh3.jpg",
+  content:`
+    <p>Hành trình qua các tỉnh miền Trung để tiến vào phía Nam đã góp phần củng cố quyết tâm tìm kiếm một con đường mới nhằm giải phóng dân tộc.</p>
+
+    <p>Từ tháng 9/1910 đến tháng 2/1911, Nguyễn Tất Thành dạy học tại Trường Dục Thanh ở Phan Thiết. Ngôi trường được thành lập bởi các sĩ phu yêu nước, chịu ảnh hưởng của phong trào Duy Tân.</p>
+
+    <p>Trong thời gian này, Người tham gia giảng dạy, truyền đạt tinh thần yêu nước và lối sống tiến bộ cho học sinh.</p>
+
+    <p>Người khâm phục những nhà yêu nước như Phan Bội Châu, Phan Châu Trinh và Hoàng Hoa Thám. Tuy nhiên, qua thực tế, Người nhận thấy những con đường cứu nước đương thời vẫn chưa đem lại độc lập cho dân tộc.</p>
+
+    <p>Tháng 2/1911, Nguyễn Tất Thành vào Sài Gòn. Ngày 5/6/1911, với tên gọi Văn Ba, Người lên con tàu Amiral Latouche-Tréville tại Bến Nhà Rồng, bắt đầu hành trình sang phương Tây.</p>
+
+    <p>Người muốn tìm hiểu cách thức hoạt động của nước Pháp và các nước khác, từ đó tìm ra con đường phù hợp để trở về giúp đỡ đồng bào, giải phóng dân tộc.</p>
+  `
+}
+];
+
+/* MỞ VÀ ĐÓNG BẢN ĐỒ */
+let previousScrollPosition = 0;
+
+function openViewer() {
+  previousScrollPosition = window.scrollY;
+
+  document.getElementById("viewer").classList.add("active");
+  document.body.style.overflow = "hidden";
+
+  setTimeout(sizeMapStage,50);
+}
+
+function closeViewer() {
+  document.getElementById("viewer").classList.remove("active");
+  document.body.style.overflow = "";
+
+  window.scrollTo(0,previousScrollPosition);
+}
+
+/* TỰ CĂN KÍCH THƯỚC ẢNH */
+const mapImage = document.getElementById("mapImage");
+const mapStage = document.getElementById("mapStage");
+const mapView = document.getElementById("mapView");
+
+function sizeMapStage() {
+  if (!mapImage.naturalWidth) return;
+
+  const ratio = mapImage.naturalWidth / mapImage.naturalHeight;
+
+  const availableWidth = window.innerWidth;
+  const availableHeight = window.innerHeight;
+
+  let width = availableWidth;
+  let height = width / ratio;
+
+  if (height > availableHeight) {
+    height = availableHeight;
+    width = height * ratio;
+  }
+
+  mapStage.style.width = width + "px";
+  mapStage.style.height = height + "px";
+
+  applyTransform();
+}
+
+mapImage.onload = sizeMapStage;
+
+window.addEventListener("resize",() => {
+  if (document.getElementById("viewer").classList.contains("active")) {
+    sizeMapStage();
+  }
+});
+
+/* ĐIỀU KHIỂN BẢN ĐỒ */
+let scale = 1;
+let offsetX = 0;
+let offsetY = 0;
+
+function applyTransform() {
+  mapStage.style.transform =
+    `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${scale})`;
+}
+
+function zoomMap(amount) {
+  scale = Math.max(1,Math.min(3,scale*amount));
+  applyTransform();
+}
+
+function resetMap() {
+  scale = 1;
+  offsetX = 0;
+  offsetY = 0;
+  applyTransform();
+}
+
+function centerMap() {
+  if (currentStage >= 0) {
+    focusOnStage(currentStage);
+  } else {
+    resetMap();
+  }
+}
+
+/* DI CHUYỂN TỚI ĐỊA ĐIỂM */
+const points = [
+  {x:32,y:25},
+  {x:51,y:42},
+  {x:56,y:75}
+];
+
+function focusOnStage(index) {
+  const point = points[index];
+
+  const stageWidth = mapStage.offsetWidth;
+  const stageHeight = mapStage.offsetHeight;
+
+  const x = stageWidth * point.x / 100;
+  const y = stageHeight * point.y / 100;
+
+  scale = 1.65;
+
+  offsetX = window.innerWidth/2 - x*scale;
+  offsetY = window.innerHeight*.37 - y*scale;
+
+  applyTransform();
+}
+
+/* CHỌN ĐỊA ĐIỂM */
+let currentStage = -1;
+let changing = false;
+
+function selectStage(index,event) {
+  if (event) event.stopPropagation();
+
+  currentStage = index;
+
+  showStage();
+  updateMarkers();
+  focusOnStage(index);
+
+  document.getElementById("contentBox").classList.add("show");
+}
+
+function showStage() {
+  const stage = stages[currentStage];
+
+  document.getElementById("stageTitle").textContent = stage.title;
+  document.getElementById("stageImage").src = stage.image;
+  document.getElementById("stageText").innerHTML = stage.content;
+
+  const number = String(currentStage+1).padStart(2,"0");
+
+  document.getElementById("stageNumber").textContent = number+" / 03";
+  document.getElementById("stageCount").textContent = number+" / 03";
+
+  document.getElementById("previousButton").disabled =
+    currentStage === 0;
+
+  document.getElementById("nextButton").textContent =
+    currentStage === 2 ? "Hoàn thành ✓" : "Tiếp theo →";
+
+  document.getElementById("stageText").scrollTop = 0;
+}
+
+function updateMarkers() {
+  document.querySelectorAll(".hotspot.place").forEach((marker,index) => {
+    marker.classList.toggle("active",index===currentStage);
+  });
+}
+
+/* CHUYỂN NỘI DUNG */
+function changeStage(direction) {
+  if (changing || currentStage < 0) return;
+
+  const next = currentStage + direction;
+
+  if (next < 0) return;
+
+  if (next >= stages.length) {
+    document.getElementById("contentBox").classList.remove("show");
+
+    currentStage = -1;
+
+    updateMarkers();
+    resetMap();
+    return;
+  }
+
+  changing = true;
+
+  const box = document.getElementById("contentBox");
+
+  box.animate([
+    {opacity:1,transform:"translate(-50%,0)"},
+    {opacity:0,transform:"translate(-60%,0)"}
+  ],{
+    duration:200,
+    easing:"ease"
+  }).onfinish = () => {
+
+    currentStage = next;
+
+    showStage();
+    updateMarkers();
+    focusOnStage(next);
+
+    box.animate([
+      {opacity:0,transform:"translate(-40%,0)"},
+      {opacity:1,transform:"translate(-50%,0)"}
+    ],{
+      duration:350,
+      easing:"ease-out"
+    });
+
+    setTimeout(() => {
+      changing = false;
+    },380);
+  };
+}
+
+/* KÉO VÀ PHÓNG TO BẰNG CẢM ỨNG */
+const activePointers = new Map();
+
+let dragStart = null;
+let pinchStartDistance = 0;
+let pinchStartScale = 1;
+
+function distance(a,b) {
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+mapView.addEventListener("pointerdown",e => {
+  if (e.target.closest(".hotspot")) return;
+
+  mapView.setPointerCapture(e.pointerId);
+
+  activePointers.set(e.pointerId,{
+    x:e.clientX,
+    y:e.clientY
+  });
+
+  if (activePointers.size === 1) {
+    dragStart = {
+      x:e.clientX,
+      y:e.clientY,
+      offsetX,
+      offsetY
+    };
+  }
+
+  if (activePointers.size === 2) {
+    const pts = [...activePointers.values()];
+
+    pinchStartDistance = distance(pts[0],pts[1]);
+    pinchStartScale = scale;
+
+    dragStart = null;
+  }
+});
+
+mapView.addEventListener("pointermove",e => {
+  if (!activePointers.has(e.pointerId)) return;
+
+  activePointers.set(e.pointerId,{
+    x:e.clientX,
+    y:e.clientY
+  });
+
+  if (activePointers.size === 1 && dragStart) {
+    offsetX = dragStart.offsetX + e.clientX-dragStart.x;
+    offsetY = dragStart.offsetY + e.clientY-dragStart.y;
+
+    mapStage.style.transition = "none";
+    applyTransform();
+  }
+
+  if (activePointers.size === 2) {
+    const pts = [...activePointers.values()];
+    const newDistance = distance(pts[0],pts[1]);
+
+    if (pinchStartDistance > 0) {
+      scale = Math.max(
+        1,
+        Math.min(3,pinchStartScale*newDistance/pinchStartDistance)
+      );
+
+      applyTransform();
+    }
+  }
+});
+
+function endPointer(e) {
+  activePointers.delete(e.pointerId);
+
+  if (activePointers.size === 1) {
+    const remaining = [...activePointers.values()][0];
+
+    dragStart = {
+      x:remaining.x,
+      y:remaining.y,
+      offsetX,
+      offsetY
+    };
+  } else {
+    dragStart = null;
+  }
+
+  if (activePointers.size < 2) {
+    pinchStartDistance = 0;
+  }
+
+  mapStage.style.transition =
+    "transform .65s cubic-bezier(.2,.8,.2,1)";
+}
+
+mapView.addEventListener("pointerup",endPointer);
+mapView.addEventListener("pointercancel",endPointer);
+
+/* PHÓNG TO BẰNG CHUỘT */
+mapView.addEventListener("wheel",e => {
+  e.preventDefault();
+  zoomMap(e.deltaY < 0 ? 1.1 : .9);
+},{passive:false});
+
+/* ẨN HIỆN THANH NAV */
+let lastScroll = window.scrollY;
+const nav = document.getElementById("topNav");
+
+window.addEventListener("scroll",() => {
+  const now = window.scrollY;
+
+  if (now > lastScroll && now > 180) {
+    nav.style.transform = "translateY(-120%)";
+  } else {
+    nav.style.transform = "translateY(0)";
+  }
+
+  lastScroll = now;
+});
+
+</script>
+
+</body>
+</html>
